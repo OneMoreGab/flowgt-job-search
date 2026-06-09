@@ -146,7 +146,7 @@ async def scrape():
 
     async with async_playwright() as pw:
         browser = await pw.chromium.launch(
-            headless=False,
+            headless=True,
             args=["--disable-blink-features=AutomationControlled"],
         )
         ctx = await browser.new_context(
