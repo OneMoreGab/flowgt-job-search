@@ -180,7 +180,7 @@ def send_email(subject, html_body):
         msg["Subject"] = subject
         msg["From"]    = GMAIL_USER
         msg["To"]      = GMAIL_TO
-        msg.attach(MIMEText(html_body, "html"))
+        msg.attach(MIMEText(html_body, "html", "utf-8"))
 
         with smtplib.SMTP_SSL("smtp.gmail.com", 465) as server:
             server.login(GMAIL_USER, GMAIL_APP_PASSWORD)
