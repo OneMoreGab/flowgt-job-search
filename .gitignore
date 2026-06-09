@@ -1,0 +1,7 @@
+.env
+sent_jobs.db
+jobs.db
+output/
+*.log
+__pycache__/
+.venv/
