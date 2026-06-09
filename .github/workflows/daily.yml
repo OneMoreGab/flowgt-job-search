@@ -1,0 +1,40 @@
+name: Daily Job Scraper
+
+on:
+  schedule:
+    - cron: '0 20 * * *'  # 每天早上8点 NZT (UTC+12 = UTC 20:00前一天)
+  workflow_dispatch:        # 允许手动触发
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+
+    - name: Install dependencies
+      run: |
+        pip install playwright anthropic python-dotenv
+        playwright install chromium
+
+    - name: Run scraper
+      run: python scraper.py
+      env:
+        GMAIL_USER: ${{ secrets.GMAIL_USER }}
+        GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+        GMAIL_TO: ${{ secrets.GMAIL_TO }}
+
+    - name: Run filter
+      run: python filter.py
+
+    - name: Run notify
+      run: python notify.py
+      env:
+        GMAIL_USER: ${{ secrets.GMAIL_USER }}
+        GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+        GMAI}
