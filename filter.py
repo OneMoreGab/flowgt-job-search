@@ -7,15 +7,32 @@ import json, glob, re
 from pathlib import Path
 from datetime import datetime
 
-# Keep if title contains ANY of these
-KEEP = [
+# Dev roles
+DEV_KEYWORDS = [
     "developer", "devops", "full stack", "fullstack", "full-stack",
-    "software engineer", "web engineer", "data engineer", "cloud engineer",
+    "software engineer", "web engineer", "cloud engineer",
     "platform engineer", "site reliability", "sre", "solutions architect",
-    "solution architect", "ai engineer", "ml engineer", "automation engineer",
+    "solution architect", "automation engineer",
     "mobile application", "mobile developer", "integration engineer",
     "process automation", "graduate software", "graduate developer",
 ]
+
+# Data roles
+DATA_KEYWORDS = [
+    "data analyst", "data scientist", "machine learning engineer", "data engineer",
+    "business intelligence", "associate engineer",
+]
+
+KEEP = DEV_KEYWORDS + DATA_KEYWORDS
+
+def categorize_job(title):
+    """Returns 'dev', 'data', or None"""
+    t = title.lower()
+    if any(kw in t for kw in DEV_KEYWORDS):
+        return "dev"
+    if any(kw in t for kw in DATA_KEYWORDS):
+        return "data"
+    return None
 
 # Exclude if title contains ANY of these (takes priority over KEEP)
 EXCLUDE = [
@@ -68,7 +85,9 @@ for job in unique:
     if any(ex in t for ex in EXCLUDE):
         excl += 1
         continue
-    if any(kw in t for kw in KEEP):
+    category = categorize_job(job.get("title", ""))
+    if category:
+        job["category"] = category
         filtered.append(job)
     else:
         no_match += 1

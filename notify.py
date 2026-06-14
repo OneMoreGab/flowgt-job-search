@@ -64,13 +64,19 @@ if not filtered_path.exists():
 data = json.loads(filtered_path.read_text(encoding="utf-8"))
 jobs = data.get("jobs", data) if isinstance(data, dict) else data
 
-# ── Split Christchurch vs rest ────────────────────────────────────────────────
+# ── Split by category and location ────────────────────────────────────────────
 def is_christchurch(job):
     loc = job.get("location", "").lower()
     return any(w in loc for w in ["christchurch", "riccarton", "burnside", "hornby", "papanui", "sydenham", "addington", "canterbury"])
 
-chch_jobs = [j for j in jobs if is_christchurch(j)]
-nz_jobs   = [j for j in jobs if not is_christchurch(j)]
+dev_jobs  = [j for j in jobs if j.get("category") == "dev"]
+data_jobs = [j for j in jobs if j.get("category") == "data"]
+
+dev_chch = [j for j in dev_jobs if is_christchurch(j)]
+dev_nz   = [j for j in dev_jobs if not is_christchurch(j)]
+
+data_chch = [j for j in data_jobs if is_christchurch(j)]
+data_nz   = [j for j in data_jobs if not is_christchurch(j)]
 
 # ── Find new jobs only ────────────────────────────────────────────────────────
 conn = init_sent_db()
@@ -83,47 +89,76 @@ def filter_new(job_list):
             new.append(job)
     return new
 
-new_chch = filter_new(chch_jobs)
-new_nz   = filter_new(nz_jobs)
-all_new  = new_chch + new_nz
+new_dev_chch = filter_new(dev_chch)
+new_dev_nz   = filter_new(dev_nz)
+new_data_chch = filter_new(data_chch)
+new_data_nz   = filter_new(data_nz)
+all_new      = new_dev_chch + new_dev_nz + new_data_chch + new_data_nz
 
 today = datetime.now().strftime("%m/%d")
 
 # ── Build plain text (WeChat) ─────────────────────────────────────────────────
-def build_text(chch, nz, today):
-    lines = [f"💼 NZ Dev 职位更新 {today}"]
+def build_text(dev_chch, dev_nz, data_chch, data_nz, today):
+    lines = [f"💼 NZ 职位更新 {today}"]
 
-    if not chch and not nz:
+    if not dev_chch and not dev_nz and not data_chch and not data_nz:
         lines.append("\n今日暂无新职位 🙂")
         return "\n".join(lines)
 
-    if chch:
-        lines.append(f"\n📍 Christchurch 本地 ({len(chch)} 个)")
-        lines.append("─" * 22)
-        for i, j in enumerate(chch[:20], 1):
-            lines.append(f"{i}. {j.get('title','')}")
-            lines.append(f"   🏢 {j.get('company','')}")
-            if j.get('salary'): lines.append(f"   💰 {j['salary']}")
-            lines.append(f"   🔗 {short_url(j.get('url',''))}")
-            lines.append("")
+    # Dev section
+    if dev_chch or dev_nz:
+        lines.append(f"\n═══ 🧑‍💻 开发职位 Dev Jobs ═══")
+        if dev_chch:
+            lines.append(f"\n📍 Christchurch 本地 ({len(dev_chch)} 个)")
+            lines.append("─" * 22)
+            for i, j in enumerate(dev_chch[:20], 1):
+                lines.append(f"{i}. {j.get('title','')}")
+                lines.append(f"   🏢 {j.get('company','')}")
+                if j.get('salary'): lines.append(f"   💰 {j['salary']}")
+                lines.append(f"   🔗 {short_url(j.get('url',''))}")
+                lines.append("")
 
-    if nz:
-        lines.append(f"🌏 全 NZ + Remote ({len(nz)} 个)")
-        lines.append("─" * 22)
-        for i, j in enumerate(nz[:50], 1):
-            lines.append(f"{i}. {j.get('title','')}")
-            lines.append(f"   🏢 {j.get('company','')}")
-            lines.append(f"   📍 {j.get('location','')}")
-            if j.get('salary'): lines.append(f"   💰 {j['salary']}")
-            lines.append(f"   🔗 {short_url(j.get('url',''))}")
-            lines.append("")
+        if dev_nz:
+            lines.append(f"🌏 全 NZ + Remote ({len(dev_nz)} 个)")
+            lines.append("─" * 22)
+            for i, j in enumerate(dev_nz[:50], 1):
+                lines.append(f"{i}. {j.get('title','')}")
+                lines.append(f"   🏢 {j.get('company','')}")
+                lines.append(f"   📍 {j.get('location','')}")
+                if j.get('salary'): lines.append(f"   💰 {j['salary']}")
+                lines.append(f"   🔗 {short_url(j.get('url',''))}")
+                lines.append("")
+
+    # Data section
+    if data_chch or data_nz:
+        lines.append(f"\n═══ 📊 数据职位 Data Jobs ═══")
+        if data_chch:
+            lines.append(f"\n📍 Christchurch 本地 ({len(data_chch)} 个)")
+            lines.append("─" * 22)
+            for i, j in enumerate(data_chch[:20], 1):
+                lines.append(f"{i}. {j.get('title','')}")
+                lines.append(f"   🏢 {j.get('company','')}")
+                if j.get('salary'): lines.append(f"   💰 {j['salary']}")
+                lines.append(f"   🔗 {short_url(j.get('url',''))}")
+                lines.append("")
+
+        if data_nz:
+            lines.append(f"🌏 全 NZ + Remote ({len(data_nz)} 个)")
+            lines.append("─" * 22)
+            for i, j in enumerate(data_nz[:50], 1):
+                lines.append(f"{i}. {j.get('title','')}")
+                lines.append(f"   🏢 {j.get('company','')}")
+                lines.append(f"   📍 {j.get('location','')}")
+                if j.get('salary'): lines.append(f"   💰 {j['salary']}")
+                lines.append(f"   🔗 {short_url(j.get('url',''))}")
+                lines.append("")
 
     lines.append("─" * 22)
     lines.append("🤖 Seek Hunter 自动整理 · 每日更新")
     return "\n".join(lines)
 
 # ── Build HTML email ──────────────────────────────────────────────────────────
-def build_html(chch, nz, today):
+def build_html(dev_chch, dev_nz, data_chch, data_nz, today):
     def job_rows(job_list, limit=20):
         rows = ""
         for j in job_list[:limit]:
@@ -141,30 +176,66 @@ def build_html(chch, nz, today):
             </tr>"""
         return rows
 
-    chch_section = ""
-    if chch:
-        chch_section = f"""
-        <h2 style="color:#0f172a;font-size:16px;margin:24px 0 8px;padding-bottom:6px;border-bottom:2px solid #3b82f6">
-          📍 Christchurch 本地 &nbsp;<span style="font-weight:400;color:#64748b;font-size:14px">{len(chch)} 个新职位</span>
-        </h2>
-        <table width="100%" cellpadding="0" cellspacing="0">{job_rows(chch, limit=20)}</table>"""
+    # Dev section
+    dev_header = ""
+    if dev_chch or dev_nz:
+        dev_header = f"""
+      <h1 style="color:#0f172a;font-size:18px;margin:20px 0 12px;padding-bottom:8px;border-bottom:3px solid #3b82f6">
+        🧑‍💻 开发职位 Dev Jobs
+      </h1>"""
 
-    nz_section = ""
-    if nz:
-        nz_section = f"""
-        <h2 style="color:#0f172a;font-size:16px;margin:24px 0 8px;padding-bottom:6px;border-bottom:2px solid #8b5cf6">
-          🌏 全 NZ + Remote &nbsp;<span style="font-weight:400;color:#64748b;font-size:14px">{len(nz)} 个新职位</span>
+    dev_chch_section = ""
+    if dev_chch:
+        dev_chch_section = f"""
+        <h2 style="color:#0f172a;font-size:16px;margin:16px 0 8px;padding-bottom:6px;border-bottom:2px solid #3b82f6">
+          📍 Christchurch 本地 &nbsp;<span style="font-weight:400;color:#64748b;font-size:14px">{len(dev_chch)} 个新职位</span>
         </h2>
-        <table width="100%" cellpadding="0" cellspacing="0">{job_rows(nz, limit=50)}</table>"""
+        <table width="100%" cellpadding="0" cellspacing="0">{job_rows(dev_chch, limit=20)}</table>"""
+
+    dev_nz_section = ""
+    if dev_nz:
+        dev_nz_section = f"""
+        <h2 style="color:#0f172a;font-size:16px;margin:16px 0 8px;padding-bottom:6px;border-bottom:2px solid #3b82f6">
+          🌏 全 NZ + Remote &nbsp;<span style="font-weight:400;color:#64748b;font-size:14px">{len(dev_nz)} 个新职位</span>
+        </h2>
+        <table width="100%" cellpadding="0" cellspacing="0">{job_rows(dev_nz, limit=50)}</table>"""
+
+    # Data section
+    data_header = ""
+    if data_chch or data_nz:
+        data_header = f"""
+      <h1 style="color:#0f172a;font-size:18px;margin:20px 0 12px;padding-bottom:8px;border-bottom:3px solid #8b5cf6">
+        📊 数据职位 Data Jobs
+      </h1>"""
+
+    data_chch_section = ""
+    if data_chch:
+        data_chch_section = f"""
+        <h2 style="color:#0f172a;font-size:16px;margin:16px 0 8px;padding-bottom:6px;border-bottom:2px solid #8b5cf6">
+          📍 Christchurch 本地 &nbsp;<span style="font-weight:400;color:#64748b;font-size:14px">{len(data_chch)} 个新职位</span>
+        </h2>
+        <table width="100%" cellpadding="0" cellspacing="0">{job_rows(data_chch, limit=20)}</table>"""
+
+    data_nz_section = ""
+    if data_nz:
+        data_nz_section = f"""
+        <h2 style="color:#0f172a;font-size:16px;margin:16px 0 8px;padding-bottom:6px;border-bottom:2px solid #8b5cf6">
+          🌏 全 NZ + Remote &nbsp;<span style="font-weight:400;color:#64748b;font-size:14px">{len(data_nz)} 个新职位</span>
+        </h2>
+        <table width="100%" cellpadding="0" cellspacing="0">{job_rows(data_nz, limit=50)}</table>"""
 
     return f"""
     <html><body style="font-family:-apple-system,sans-serif;max-width:600px;margin:0 auto;padding:20px;color:#0f172a">
       <div style="background:#1e293b;color:white;padding:16px 20px;border-radius:10px;margin-bottom:20px">
-        <h1 style="margin:0;font-size:18px">💼 NZ Dev 职位更新</h1>
+        <h1 style="margin:0;font-size:18px">💼 NZ 职位更新</h1>
         <p style="margin:4px 0 0;color:#94a3b8;font-size:13px">{today} · Seek Hunter</p>
       </div>
-      {chch_section}
-      {nz_section}
+      {dev_header}
+      {dev_chch_section}
+      {dev_nz_section}
+      {data_header}
+      {data_chch_section}
+      {data_nz_section}
       <p style="color:#94a3b8;font-size:12px;margin-top:24px;text-align:center">
         🤖 由 Seek Hunter 自动整理 · 每日更新
       </p>
@@ -182,20 +253,25 @@ def send_email(subject, html_body):
         msg["To"]      = GMAIL_TO
         msg.attach(MIMEText(html_body, "html", "utf-8"))
 
+        # Split comma-separated recipients and strip whitespace
+        recipients = [addr.strip() for addr in GMAIL_TO.split(",")]
+
         with smtplib.SMTP_SSL("smtp.gmail.com", 465) as server:
             server.login(GMAIL_USER, GMAIL_APP_PASSWORD)
-            server.sendmail(GMAIL_USER, GMAIL_TO, msg.as_string())
+            server.sendmail(GMAIL_USER, recipients, msg.as_string())
         return True
     except Exception as e:
         print(f"  [!] Email failed: {e}")
         return False
 
 # ── Run ───────────────────────────────────────────────────────────────────────
-text_msg = build_text(new_chch, new_nz, today)
-html_msg = build_html(new_chch, new_nz, today)
+text_msg = build_text(new_dev_chch, new_dev_nz, new_data_chch, new_data_nz, today)
+html_msg = build_html(new_dev_chch, new_dev_nz, new_data_chch, new_data_nz, today)
 
 total_new = len(all_new)
-subject   = f"💼 NZ Dev 职位 {today} — {len(new_chch)} 个Christchurch + {len(new_nz)} 个全NZ"
+dev_total = len(new_dev_chch) + len(new_dev_nz)
+data_total = len(new_data_chch) + len(new_data_nz)
+subject   = f"💼 NZ 职位 {today} — Dev: {dev_total} | Data: {data_total}"
 
 # Print WeChat text
 print("\n" + "=" * 50)
@@ -224,4 +300,7 @@ conn.close()
 out = Path("output/wechat_message.txt")
 out.write_text(text_msg, encoding="utf-8")
 print(f"Saved → {out}")
-print(f"\nNew today: {len(new_chch)} Christchurch + {len(new_nz)} NZ/Remote = {total_new} total")
+print(f"\nNew today:")
+print(f"  💼 Dev: {len(new_dev_chch)} Christchurch + {len(new_dev_nz)} NZ/Remote = {dev_total} total")
+print(f"  📊 Data: {len(new_data_chch)} Christchurch + {len(new_data_nz)} NZ/Remote = {data_total} total")
+print(f"  Total: {total_new}")
