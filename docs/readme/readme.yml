@@ -1,0 +1,73 @@
+# readme-kit spec · colours from the job email notify.py builds: link blue #2563eb, data-section violet #8b5cf6
+name: Seek Hunter
+kicker: Daily job digest · Seek NZ
+glyph: "SH"
+tagline: Every morning it searches seek.co.nz, keeps only developer and data roles, and sends you the new ones by email and as WeChat text.
+tags: [GitHub Actions, Playwright, new jobs only, Christchurch first, dev + data split]
+colors:
+  primary: "#2563eb"
+  accent: "#8b5cf6"
+
+architecture:
+  title: Search, sift, send, once a day
+  columns:
+    - title: Input
+      arrow: feeds
+      items:
+        - {name: config.py, note: "6 search phrases × 3 places (Christchurch, all NZ, remote)"}
+        - {name: seek.co.nz, note: "Public search results, no login"}
+    - title: The daily job
+      arrow: produces
+      items:
+        - {name: scraper.py, note: "A headless browser reads the result pages. Saves new jobs to jobs.db and a JSON file.", highlight: true}
+        - {name: filter.py, note: "Removes repeats and non-IT titles. Labels each job dev or data."}
+        - {name: notify.py, note: "Skips jobs already sent. Builds the email and the WeChat text."}
+    - title: What you get
+      items:
+        - {name: An email, note: "Dev and data jobs, Christchurch first, then all NZ", highlight: true}
+        - {name: wechat_message.txt, note: "The same list as plain text to paste into a group chat"}
+  caption: A GitHub Actions schedule runs the three scripts every day at 20:00 UTC (morning in New Zealand).
+
+flow:
+  title: One morning's run
+  steps:
+    - {title: Wake up, text: "GitHub Actions starts the job on its daily timer."}
+    - {title: Search, text: "Up to 36 result pages: 6 phrases × 3 places × 2 pages."}
+    - {title: Sift, text: "Drop repeats, and titles that are not dev or data roles."}
+    - {title: Only new, text: "sent_jobs.db remembers what was already sent."}
+    - {title: Deliver, text: "Email via Gmail, plus WeChat text in output/."}
+
+stats:
+  title: The demo run, counted
+  tiles:
+    - {value: "11 → 7", label: "demo jobs in, jobs kept"}
+    - {value: "36", label: "search pages per run at most"}
+    - {value: "56", label: "title words that decide keep or drop"}
+    - {value: "0", label: "repeats on the second run"}
+  bars_title: "What filter.py and notify.py did with 11 demo jobs"
+  bars:
+    - {label: "Raw jobs in the JSON", value: 11}
+    - {label: "After removing repeats", value: 10}
+    - {label: "Kept: dev roles", value: 5, highlight: true}
+    - {label: "Kept: data roles", value: 2, highlight: true}
+    - {label: "Dropped (not dev or data)", value: 3}
+  unit: ""
+  source: "python3 filter.py and notify.py on docs/demo/jobs_2026-12-05.json; 56 = 20 dev + 6 data + 30 exclude words in filter.py; 36 from config.py."
+
+terminal:
+  title: Try it offline with the demo jobs
+  lines:
+    - "$ mkdir -p output && cp docs/demo/jobs_2026-12-05.json output/"
+    - "$ python3 filter.py"
+    - "Loading output/jobs_2026-12-05.json..."
+    - "Total raw jobs:  11"
+    - "After dedup:     10"
+    - "Excluded:        3 (wrong field: 2, no match: 1)"
+    - "✅ Kept:         7"
+    - "$ python3 notify.py"
+    - "…  (the WeChat text is printed here)"
+    - "  [!] Email config missing in .env — skipping email"
+    - "  ❌ Email failed"
+    - "Saved → output/wechat_message.txt"
+    - "  💼 Dev: 2 Christchurch + 3 NZ/Remote = 5 total"
+    - "  📊 Data: 1 Christchurch + 1 NZ/Remote = 2 total"

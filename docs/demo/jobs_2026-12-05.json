@@ -1,0 +1,128 @@
+{
+  "scraped_at": "2026-12-05T07:00:00",
+  "total": 11,
+  "jobs": [
+    {
+      "title": "Graduate Software Developer",
+      "company": "Example Software Ltd",
+      "location": "Christchurch Central, Canterbury",
+      "salary": "$65,000 – $75,000",
+      "job_type": "Full time",
+      "posted_date": "1d ago",
+      "url": "https://www.seek.co.nz/job/00000001",
+      "jd": "",
+      "keyword": "software developer"
+    },
+    {
+      "title": "Full Stack Developer (.NET / React)",
+      "company": "Demo Bank NZ",
+      "location": "Christchurch, Canterbury",
+      "salary": "",
+      "job_type": "Full time",
+      "posted_date": "1d ago",
+      "url": "https://www.seek.co.nz/job/00000002",
+      "jd": "",
+      "keyword": "software developer"
+    },
+    {
+      "title": "Mechanical Design Engineer",
+      "company": "Sample Engineering Co",
+      "location": "Christchurch, Canterbury",
+      "salary": "",
+      "job_type": "Full time",
+      "posted_date": "1d ago",
+      "url": "https://www.seek.co.nz/job/00000003",
+      "jd": "",
+      "keyword": "software developer"
+    },
+    {
+      "title": "Data Analyst",
+      "company": "Sample City Council",
+      "location": "Riccarton, Christchurch, Canterbury",
+      "salary": "$80,000 – $90,000",
+      "job_type": "Full time",
+      "posted_date": "1d ago",
+      "url": "https://www.seek.co.nz/job/00000004",
+      "jd": "",
+      "keyword": "software developer"
+    },
+    {
+      "title": "DevOps Engineer",
+      "company": "Fictional Freight Ltd",
+      "location": "Auckland CBD, Auckland",
+      "salary": "",
+      "job_type": "Full time",
+      "posted_date": "1d ago",
+      "url": "https://www.seek.co.nz/job/00000005",
+      "jd": "",
+      "keyword": "software developer"
+    },
+    {
+      "title": "Python Developer",
+      "company": "Placeholder Health",
+      "location": "Wellington Central, Wellington (Remote)",
+      "salary": "$95,000 – $110,000",
+      "job_type": "Full time",
+      "posted_date": "1d ago",
+      "url": "https://www.seek.co.nz/job/00000006",
+      "jd": "",
+      "keyword": "software developer"
+    },
+    {
+      "title": "Service Desk Analyst",
+      "company": "Example Software Ltd",
+      "location": "Christchurch, Canterbury",
+      "salary": "",
+      "job_type": "Full time",
+      "posted_date": "1d ago",
+      "url": "https://www.seek.co.nz/job/00000007",
+      "jd": "",
+      "keyword": "software developer"
+    },
+    {
+      "title": "Data Engineer",
+      "company": "Demo Energy",
+      "location": "Auckland CBD, Auckland",
+      "salary": "",
+      "job_type": "Full time",
+      "posted_date": "1d ago",
+      "url": "https://www.seek.co.nz/job/00000008",
+      "jd": "",
+      "keyword": "software developer"
+    },
+    {
+      "title": "Civil Engineer",
+      "company": "Sample Engineering Co",
+      "location": "Hamilton, Waikato",
+      "salary": "",
+      "job_type": "Full time",
+      "posted_date": "1d ago",
+      "url": "https://www.seek.co.nz/job/00000009",
+      "jd": "",
+      "keyword": "software developer"
+    },
+    {
+      "title": "Web Developer",
+      "company": "Test Tourism Ltd",
+      "location": "Queenstown, Otago",
+      "salary": "",
+      "job_type": "Full time",
+      "posted_date": "1d ago",
+      "url": "https://www.seek.co.nz/job/00000010",
+      "jd": "",
+      "keyword": "software developer"
+    },
+    {
+      "title": "Web Developer",
+      "company": "Test Tourism Ltd",
+      "location": "Queenstown, Otago",
+      "salary": "",
+      "job_type": "Full time",
+      "posted_date": "1d ago",
+      "url": "https://www.seek.co.nz/job/00000010?type=promoted&ref=search",
+      "jd": "",
+      "keyword": "software developer"
+    }
+  ],
+  "note": "DEMO DATA: made-up companies and job IDs, for trying filter.py and notify.py offline."
+}
