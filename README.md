@@ -35,7 +35,7 @@ Before: you open Seek every day, type the same searches, scroll past mechanical 
 **Try it in one minute, offline, with the demo jobs** (no browser, no email account):
 
 ```bash
-git clone https://github.com/GabrielPower1969/flowgt-job-search.git
+git clone https://github.com/OneMoreGab/flowgt-job-search.git
 cd flowgt-job-search
 pip install python-dotenv
 mkdir -p output && cp docs/demo/jobs_2026-12-05.json output/
